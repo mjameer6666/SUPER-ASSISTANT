@@ -36,13 +36,13 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: Super-Assistant-v1.1-APKs
+          name: Super-Assistant-v1.2-APKs
           path: super_assistant/build/app/outputs/flutter-apk/*.apk
           retention-days: 30
       - name: Publish release (quota-proof download)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create assistant-v1.1 super_assistant/build/app/outputs/flutter-apk/*.apk \
-            --title "Super Assistant v1.1" --notes "Muse-style dashboard, old conversations on top, search, trading signal" \
-          || gh release upload assistant-v1.1 super_assistant/build/app/outputs/flutter-apk/*.apk --clobber
+          gh release create assistant-v1.2 super_assistant/build/app/outputs/flutter-apk/*.apk \
+            --title "Super Assistant v1.2" --notes "Learning memory: learns from use, remembers forever, dashboard, search, trading signal" \
+          || gh release upload assistant-v1.2 super_assistant/build/app/outputs/flutter-apk/*.apk --clobber
