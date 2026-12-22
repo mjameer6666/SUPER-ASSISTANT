@@ -1,0 +1,48 @@
+name: Build Super Assistant APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'super_assistant.zip'
+      - '.github/workflows/flutter-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source
+        run: |
+          unzip -o super_assistant.zip
+          ls super_assistant
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.35.4'
+          cache: true
+      - name: Build APKs
+        working-directory: super_assistant
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos || true
+          flutter build apk --release --split-per-abi --android-skip-build-dependency-validation
+      - name: Upload APKs
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: Super-Assistant-v1.1-APKs
+          path: super_assistant/build/app/outputs/flutter-apk/*.apk
+          retention-days: 30
+      - name: Publish release (quota-proof download)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create assistant-v1.1 super_assistant/build/app/outputs/flutter-apk/*.apk \
+            --title "Super Assistant v1.1" --notes "Muse-style dashboard, old conversations on top, search, trading signal" \
+          || gh release upload assistant-v1.1 super_assistant/build/app/outputs/flutter-apk/*.apk --clobber
